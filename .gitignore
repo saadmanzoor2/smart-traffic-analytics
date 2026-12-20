@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Generated outputs (videos, CSVs, reports) - recreate by running the app
+outputs/
+
+# Large binaries - download with: python scripts/download_samples.py
+models/*.pt
+data/sample_videos/*
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+.claude/

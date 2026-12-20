@@ -1,0 +1,14 @@
+# For a CPU-only laptop, install PyTorch first (smaller download):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+ultralytics>=8.3        # YOLOv8 detection + ByteTrack tracking
+lap>=0.5                # linear assignment solver used by ByteTrack
+opencv-python>=4.9      # video reading, drawing, colour spaces
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.4       # K-Means, Decision Tree, Random Forest, metrics
+streamlit>=1.40         # web application
+plotly>=5.20            # interactive charts
+matplotlib>=3.8         # charts inside the PDF report
+fpdf2>=2.7              # PDF report
+imageio-ffmpeg>=0.5     # bundled ffmpeg: re-encode output video to H.264 for browsers
+pytest>=8               # tests

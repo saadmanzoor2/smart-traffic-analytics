@@ -1,0 +1,9 @@
+[theme]
+base = "light"
+primaryColor = "#1D4E9E"            # road-sign blue
+backgroundColor = "#EEF0EA"         # concrete
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#23272E"               # asphalt
+
+[browser]
+gatherUsageStats = false

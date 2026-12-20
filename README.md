@@ -62,7 +62,7 @@ smart-traffic-analytics/
 ## Setup
 
 ```bash
-git clone https://github.com/<your-username>/smart-traffic-analytics.git
+git clone https://github.com/saadmanzoor2/smart-traffic-analytics.git
 cd smart-traffic-analytics
 python3 -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu

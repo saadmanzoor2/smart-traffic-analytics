@@ -46,7 +46,7 @@ def _draw_overlay(frame, line_y, counted, crossed, frame_no, ts):
     w = frame.shape[1]
     cv2.line(frame, (0, line_y), (w, line_y), (0, 0, 255), 2)
     panel = [f"Frame {frame_no}  t={ts:.1f}s",
-             f"Vehicles tracked: {counted}",
+             f"Track IDs so far: {counted}",
              f"Crossed line: {crossed}"]
     cv2.rectangle(frame, (8, 8), (270, 20 + 22 * len(panel)), (0, 0, 0), -1)
     for i, text in enumerate(panel):
@@ -143,7 +143,7 @@ def process_video(video_path: str | Path, run_dir: str | Path,
         writer.write(frame)
         if progress and last_frame:
             progress(min(1.0, (frame_no + 1) / last_frame),
-                     f"Frame {frame_no + 1}/{last_frame} | vehicles so far: {len(seen_ids)}")
+                     f"Frame {frame_no + 1}/{last_frame} | track IDs so far: {len(seen_ids)}")
 
     cap.release()
     writer.release()
@@ -155,7 +155,9 @@ def process_video(video_path: str | Path, run_dir: str | Path,
     detections["crossed_line"] = detections["vehicle_id"].map(crossed).fillna("no")
     detections.to_csv(run_dir / "detections.csv", index=False)
 
-    vehicles = build_vehicle_table(detections, out_w, out_h)
+    min_frames = max(config.MIN_TRACK_FRAMES,
+                     round(config.MIN_TRACK_SECONDS * info.fps / frame_stride))
+    vehicles = build_vehicle_table(detections, out_w, out_h, min_frames)
     vehicles.to_csv(run_dir / "vehicles.csv", index=False)
 
     if progress:
@@ -172,14 +174,14 @@ def process_video(video_path: str | Path, run_dir: str | Path,
         "settings": {"confidence": confidence, "frame_stride": frame_stride,
                      "img_size": img_size, "max_seconds": max_seconds,
                      "count_line_position": config.COUNT_LINE_POSITION,
-                     "min_track_frames": config.MIN_TRACK_FRAMES},
+                     "min_track_frames": min_frames},
         "processed_frames": processed_frames,
         "processing_seconds": round(elapsed, 1),
         "processing_fps": round(processed_frames / elapsed, 2) if elapsed else 0,
         "total_detections": int(len(detections)),
         "raw_track_ids": len(seen_ids),
         "unique_vehicles": int(len(vehicles)),
-        "line_crossings": int(len(crossed)),
+        "line_crossings": int((vehicles["crossed_line"] != "no").sum()),
         "vehicles_by_type": vehicles["vehicle_type"].value_counts().to_dict() if len(vehicles) else {},
         "annotated_video": final_video.name,
         "created": time.strftime("%Y-%m-%d %H:%M:%S"),

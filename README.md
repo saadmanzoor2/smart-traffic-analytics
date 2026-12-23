@@ -13,7 +13,7 @@ traffic patterns, density levels and short-term forecasts.
 |---|---|---|
 | Video input | OpenCV: read FPS, resolution, frames; downscale 4K to 1280 px | frames |
 | Detection | **YOLOv8n** (COCO-pretrained): car, motorcycle, bus, truck | boxes + class + confidence |
-| Tracking | **ByteTrack**: unique ID per vehicle across frames | each vehicle counted once |
+| Tracking | **ByteTrack**: unique ID per vehicle across frames | each vehicle counted once; tracks shorter than 0.5 s are dropped as flicker |
 | Extraction | HSV colour heuristic, motion direction, pixel speed, virtual counting line | `detections.csv`, `vehicles.csv` |
 | Feature engineering | aggregation into time windows (count, flow, occupancy, speed, heavy-vehicle ratio) | `windows.csv` |
 | Descriptive mining | distributions, cross-tabs, correlation, peak detection (mean + 1σ) | charts, peak periods |
@@ -84,18 +84,21 @@ python -m pytest -q                  # tests
 
 | Metric | Value |
 |---|---|
-| Processing speed | ~5.5 frames/s on a 4-core CPU |
-| Unique vehicles | 16 (11 car, 4 truck, 1 bus) |
+| Processing speed | ~6 frames/s on a 4-core CPU |
+| Unique vehicles | 12 (9 car, 3 truck), from 25 raw track IDs |
 | Counting-line crossings | 9 |
-| K-Means silhouette | 0.475 (22 one-second windows) |
+| K-Means silhouette | 0.451 (22 one-second windows) |
 
-Traffic-level classification (stratified 3-fold CV):
+Traffic-level classification (stratified 2-fold CV, because the smallest class has only 2 windows):
 
 | Model | Accuracy | Macro-F1 |
 |---|---|---|
 | Baseline (majority class) | 0.636 | 0.259 |
-| Decision Tree (depth 3) | 0.682 | 0.636 |
-| Random Forest | **0.773** | **0.668** |
+| Decision Tree (depth 3) | 0.591 | **0.431** |
+| Random Forest | **0.682** | 0.411 |
+
+With 22 windows these scores are only indicative: the Random Forest gets just one more window right than the
+baseline. The gain in macro-F1 shows that the models do find the smaller classes sometimes.
 
 Next-window forecasting: on this short clip **no ML model beat the naive "same as last window" baseline**
 (MAE 0.40 vehicles). The app reports this honestly and uses the baseline. Forecasting needs hours of footage
@@ -115,6 +118,8 @@ from the same camera; use *"Use all processed runs as historical data"* to accum
 
 - YOLOv8n is pretrained on COCO, not fine-tuned on local traffic. Small, distant or occluded vehicles,
   rickshaws and top-down camera angles are detected less reliably.
+- A vehicle visible for less than half a second is not counted. A vehicle that is lost for long and found again
+  can still get a second ID. The count was not checked against a manual count.
 - Colour is an HSV heuristic; lighting, shadows and glass affect it.
 - Speed is in pixels per second (no camera calibration), so it is only comparable within one camera view.
 - Traffic levels are discovered **relative to the analysed footage**, not to a city-wide standard.

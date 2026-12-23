@@ -33,7 +33,10 @@ DEFAULT_IOU = 0.5           # Non-Maximum Suppression IoU threshold
 DEFAULT_IMG_SIZE = 640      # YOLO input size
 DEFAULT_FRAME_STRIDE = 1    # process every Nth frame (2 = twice as fast)
 MAX_PROCESS_WIDTH = 1280   # larger videos (e.g. 4K) are downscaled for speed
-MIN_TRACK_FRAMES = 3       # a track must appear this many times to count as a vehicle
+# A track counts as a vehicle only if it was detected for at least this long.
+# Shorter tracks are mostly flicker: distant vehicles that YOLO finds, loses and finds again.
+MIN_TRACK_SECONDS = 0.5
+MIN_TRACK_FRAMES = 3       # lower limit, for low-FPS videos or a large frame stride
 COUNT_LINE_POSITION = 0.55  # virtual counting line, as a fraction of frame height
 
 # ---------------------------------------------------------------- upload validation
